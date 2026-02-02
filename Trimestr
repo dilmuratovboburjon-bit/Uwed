@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>UWED — Trimester Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:#f5f7fb;}
+    .box{max-width:420px;margin:34px auto;background:#fff;padding:18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08);}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+    .logo{display:flex;align-items:center;gap:10px;}
+    .logo img{max-width:56px;height:auto;border-radius:10px;}
+    .brand{line-height:1.1}
+    .brand .u{font-weight:800;font-size:14px;}
+    .brand .s{font-size:12px;color:#666;}
+    .lang{display:flex;gap:8px;}
+    .btn{border:1px solid #dcdfea;background:#fff;padding:8px 10px;border-radius:10px;font-weight:700;cursor:pointer;font-size:12px;}
+    .btn.active{background:#eef2ff;border-color:#cfd7ff;}
+    h1{font-size:18px;margin:10px 0 16px;text-align:center;}
+    label{font-size:13px;color:#555;display:block;margin-bottom:6px;}
+    select,input{width:100%;padding:12px;font-size:15px;border-radius:10px;border:1px solid #dcdfea;margin-bottom:14px;}
+    .result{background:#f0f3ff;padding:14px;border-radius:12px;text-align:center;font-weight:800;font-size:18px;}
+    .small{text-align:center;font-size:12px;color:#777;margin-top:10px;}
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <div class="top">
+    <div class="logo">
+      <img src="UWED_LOGO_URL_HERE" alt="UWED logo">
+      <div class="brand">
+        <div class="u">UWED</div>
+        <div class="s" id="subtitle">University</div>
+      </div>
+    </div>
+
+    <div class="lang">
+      <button class="btn active" id="btnRU" type="button">RU</button>
+      <button class="btn" id="btnUZ" type="button">UZ</button>
+    </div>
+  </div>
+
+  <h1 id="title">Калькулятор суммы триместра</h1>
+
+  <label id="lblCourse">Курс студента</label>
+  <select id="course">
+    <option value="1" id="opt1">1 курс</option>
+    <option value="2" id="opt2">2 курс</option>
+    <option value="3" id="opt3">3 курс</option>
+    <option value="4" id="opt4">4 курс</option>
+  </select>
+
+  <label id="lblCredits">Количество кредитов</label>
+  <input type="number" id="credits" min="0" step="0.5" placeholder="Например: 28">
+
+  <div class="result" id="total">Общая сумма: 0 сум</div>
+  <div class="small" id="note">1 курс — 490 500 сум • 2–4 курс — 395 700 сум</div>
+</div>
+
+<script>
+  // Цены за 1 кредит (сум)
+  const PRICES = { 1: 490500, 2: 395700, 3: 395700, 4: 395700 };
+
+  const courseEl = document.getElementById("course");
+  const creditsEl = document.getElementById("credits");
+  const totalEl = document.getElementById("total");
+
+  const btnRU = document.getElementById("btnRU");
+  const btnUZ = document.getElementById("btnUZ");
+
+  const titleEl = document.getElementById("title");
+  const subtitleEl = document.getElementById("subtitle");
+  const lblCourseEl = document.getElementById("lblCourse");
+  const lblCreditsEl = document.getElementById("lblCredits");
+  const noteEl = document.getElementById("note");
+
+  const opt1 = document.getElementById("opt1");
+  const opt2 = document.getElementById("opt2");
+  const opt3 = document.getElementById("opt3");
+  const opt4 = document.getElementById("opt4");
+
+  let lang = "ru";
+
+  const T = {
+    ru: {
+      subtitle: "University",
+      title: "Калькулятор суммы триместра",
+      course: "Курс студента",
+      credits: "Количество кредитов",
+      ph: "Например: 28",
+      total: "Общая сумма",
+      note: "1 курс — 490 500 сум • 2–4 курс — 395 700 сум"
+    },
+    uz: {
+      subtitle: "Universitet",
+      title: "Trimestr summasi kalkulyatori",
+      course: "Talabaning kursi",
+      credits: "Kreditlar soni",
+      ph: "Masalan: 28",
+      total: "Umumiy summa",
+      note: "1-kurs — 490 500 so'm • 2–4-kurs — 395 700 so'm"
+    }
+  };
+
+  function formatSum(n) {
+    const x = Math.round(Number(n || 0));
+    return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  }
+
+  function calculate() {
+    const course = courseEl.value;
+    const credits = Number(creditsEl.value) || 0;
+    const price = PRICES[course];
+    const total = credits * price;
+
+    const label = T[lang].total;
+    const currency = (lang === "uz") ? " so'm" : " сум";
+    totalEl.textContent = `${label}: ${formatSum(total)}${currency}`;
+  }
+
+  function setLang(newLang) {
+    lang = newLang;
+
+    // кнопки
+    btnRU.classList.toggle("active", lang === "ru");
+    btnUZ.classList.toggle("active", lang === "uz");
+
+    // тексты
+    subtitleEl.textContent = T[lang].subtitle;
+    titleEl.textContent = T[lang].title;
+    lblCourseEl.textContent = T[lang].course;
+    lblCreditsEl.textContent = T[lang].credits;
+    creditsEl.placeholder = T[lang].ph;
+    noteEl.textContent = T[lang].note;
+
+    // опции курсов (чтобы было красиво на UZ)
+    if (lang === "uz") {
+      opt1.textContent = "1-kurs";
+      opt2.textContent = "2-kurs";
+      opt3.textContent = "3-kurs";
+      opt4.textContent = "4-kurs";
+    } else {
+      opt1.textContent = "1 курс";
+      opt2.textContent = "2 курс";
+      opt3.textContent = "3 курс";
+      opt4.textContent = "4 курс";
+    }
+
+    calculate();
+  }
+
+  btnRU.addEventListener("click", () => setLang("ru"));
+  btnUZ.addEventListener("click", () => setLang("uz"));
+  courseEl.addEventListener("change", calculate);
+  creditsEl.addEventListener("input", calculate);
+
+  // init
+  setLang("ru");
+</script>
+
+</body>
+</html>
